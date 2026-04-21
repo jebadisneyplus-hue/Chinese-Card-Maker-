@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>甲骨文 Card Maker — Chinese Oracle Bone Inscription Cards</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(170deg, #1a1410 0%, #2c2218 40%, #1a1410 100%);
+            font-family: 'Crimson Text', serif;
+            color: #e8dcc8;
+        }
+        header {
+            padding: 28px 24px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(139,115,85,0.2);
+            background: rgba(0,0,0,0.2);
+        }
+        header h1 {
+            font-size: 28px; color: #e8dcc8;
+            font-family: 'Noto Serif SC', serif; font-weight: 900; letter-spacing: 2px;
+        }
+        header h1 span { font-family: 'Crimson Text', serif; font-weight: 600; font-size: 20px; }
+        header p { color: #8b7355; font-size: 14px; margin-top: 6px; font-style: italic; }
+        .container { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 24px; justify-content: center; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600;
+            cursor: pointer; font-family: 'Crimson Text', serif; letter-spacing: 0.5px; transition: all 0.2s;
+        }
+        .tab-btn.active { border: 2px solid #c9a96e; background: rgba(201,169,110,0.15); color: #c9a96e; }
+        .tab-btn.inactive { border: 2px solid rgba(139,115,85,0.3); background: transparent; color: #8b7355; }
+        .main-layout { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+        .editor-panel {
+            width: 340px; min-width: 280px; background: rgba(250,246,239,0.04);
+            border: 1px solid rgba(139,115,85,0.2); border-radius: 14px; padding: 24px; flex: 0 0 auto;
+        }
+        .editor-panel h2 {
+            font-size: 16px; color: #c9a96e; margin-bottom: 18px;
+            font-family: 'Crimson Text', serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+        }
+        .field-group { margin-bottom: 14px; }
+        .field-group label {
+            display: block; font-size: 12px; font-weight: 600; color: #8b7355;
+            margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; font-family: 'Crimson Text', serif;
+        }
+        .field-group input, .field-group textarea {
+            width: 100%; padding: 10px 14px; border: 1.5px solid #d4c5a9; border-radius: 8px;
+            font-size: 15px; font-family: 'Crimson Text', 'Noto Serif SC', serif;
+            background: #faf8f3; color: #2c1810; outline: none; transition: border-color 0.2s;
+        }
+        .field-group input:focus, .field-group textarea:focus { border-color: #8b7355; }
+        .field-group textarea { resize: vertical; }
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1; }
+        .btn-row { display: flex; gap: 10px; margin-top: 8px; }
+        .btn-save {
+            flex: 1; padding: 12px; border-radius: 8px; border: none;
+            background: linear-gradient(135deg, #2d6a4f, #40916c); color: #fff;
+            font-size: 14px; font-weight: 700; cursor: pointer; font-family: 'Crimson Text', serif;
+        }
+        .btn-new {
+            flex: 1; padding: 12px; border-radius: 8px; border: 1.5px solid rgba(139,115,85,0.4);
+            background: transparent; color: #c9a96e; font-size: 14px; font-weight: 600;
+            cursor: pointer; font-family: 'Crimson Text', serif;
+        }
+        .save-msg { margin-top: 10px; text-align: center; color: #40916c; font-size: 13px; font-weight: 600; }
+        .preview-section { flex: 0 0 auto; }
+        .preview-label {
+            font-size: 14px; color: #8b7355; text-align: center; margin-bottom: 16px;
+            font-family: 'Crimson Text', serif; text-transform: uppercase; letter-spacing: 1.5px;
+        }
+        .card {
+            width: 420px; min-height: 500px;
+            background: linear-gradient(145deg, #faf6ef 0%, #f0e8d8 50%, #e8dcc8 100%);
+            border-radius: 16px; border: 3px solid #8b7355;
+            box-shadow: 0 4px 24px rgba(80,60,30,0.18), inset 0 0 40px rgba(139,115,85,0.08);
+            padding: 32px 28px; font-family: 'Noto Serif SC', serif; position: relative; overflow: hidden;
+            margin: 0 auto;
+        }
+        .card.small { transform: scale(0.85); transform-origin: top center; }
+        .card-border1 {
+            position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1.5px solid rgba(139,115,85,0.3); border-radius: 10px; pointer-events: none;
+        }
+        .card-border2 {
+            position: absolute; top: 16px; left: 16px; right: 16px; bottom: 16px;
+            border: 0.5px solid rgba(139,115,85,0.15); border-radius: 8px; pointer-events: none;
+        }
+        .c-main {
+            text-align: center; font-size: 72px; font-weight: 900; color: #2c1810;
+            line-height: 1.1; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); margin-bottom: 4px;
+            font-family: 'Noto Serif SC', 'Ma Shan Zheng', serif;
+        }
+        .c-variants { text-align: center; font-size: 18px; color: #5a4632; margin-bottom: 8px; }
+        .c-pinyin { font-style: italic; font-family: 'Crimson Text', serif; }
+        .c-meaning {
+            text-align: center; font-size: 15px; color: #7a6652; margin-bottom: 16px;
+            font-family: 'Crimson Text', serif; font-style: italic; letter-spacing: 0.5px;
+        }
+        .c-picto {
+            background: linear-gradient(135deg, #2d6a4f, #40916c); color: #fff; border-radius: 10px;
+            padding: 12px 18px; font-size: 14.5px; line-height: 1.5; text-align: center;
+            margin-bottom: 20px; font-family: 'Crimson Text', serif;
+            box-shadow: 0 2px 8px rgba(45,106,79,0.25);
+        }
+        .c-oracle {
+            display: flex; justify-content: center; align-items: center; gap: 16px;
+            margin-bottom: 20px; padding: 16px; background: rgba(139,115,85,0.06);
+            border-radius: 10px; border: 1px dashed rgba(139,115,85,0.2);
+        }
+        .c-oracle-left { font-size: 56px; color: #3d2b1f; font-family: 'Ma Shan Zheng', serif; opacity: 0.7; }
+        .c-oracle-arrow { font-size: 24px; color: #8b7355; }
+        .c-oracle-rt { font-size: 40px; color: #2c1810; font-family: 'Noto Serif SC', serif; }
+        .c-oracle-rb { font-size: 32px; color: #5a4632; font-family: 'Ma Shan Zheng', serif; }
+        .c-note { font-size: 14px; color: #5a4632; text-align: center; margin-bottom: 6px; font-family: 'Crimson Text', serif; }
+        .c-sref { font-size: 13.5px; color: #7a6652; text-align: center; font-weight: 600; margin-bottom: 4px; font-family: 'Crimson Text', serif; }
+        .c-stext {
+            font-size: 13px; color: #7a6652; text-align: center; font-style: italic; line-height: 1.5;
+            margin-bottom: 18px; font-family: 'Crimson Text', serif; padding: 0 8px;
+        }
+        .c-bottom { display: flex; justify-content: center; }
+        .c-badge {
+            background: linear-gradient(135deg, #d4426e, #e8587a); color: #fff; border-radius: 8px;
+            padding: 8px 20px; font-size: 18px; font-weight: 700; font-family: 'Noto Serif SC', serif;
+            box-shadow: 0 2px 8px rgba(212,66,110,0.3); display: flex; align-items: center; gap: 8px;
+        }
+        .c-badge-char { font-size: 24px; }
+        .c-badge-text { font-family: 'Crimson Text', serif; font-size: 16px; }
+        .gallery { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+        .gallery-empty { text-align: center; color: #8b7355; padding: 60px; font-size: 16px; font-style: italic; }
+        .gallery-item { cursor: pointer; transition: transform 0.2s; }
+        .gallery-item:hover { transform: scale(1.02); }
+        .gallery-actions { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+        .gallery-actions button {
+            padding: 6px 16px; border-radius: 6px; font-size: 12px; cursor: pointer;
+            font-family: 'Crimson Text', serif; background: transparent;
+        }
+        .btn-edit { border: 1px solid rgba(139,115,85,0.3); color: #c9a96e; }
+        .btn-delete { border: 1px solid rgba(212,66,110,0.3); color: #d4426e; }
+        footer {
+            text-align: center; padding: 24px; color: rgba(139,115,85,0.4); font-size: 12px;
+            font-family: 'Crimson Text', serif; border-top: 1px solid rgba(139,115,85,0.1); margin-top: 40px;
+        }
+        @media (max-width: 700px) {
+            .card { width: 100%; max-width: 380px; min-height: auto; padding: 24px 20px; }
+            .c-main { font-size: 56px; }
+            .c-oracle-left { font-size: 42px; }
+            .c-oracle-rt { font-size: 32px; }
+            .c-oracle-rb { font-size: 26px; }
+            .editor-panel { width: 100%; min-width: unset; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>甲骨文 <span>Card Maker</span></h1>
+    <p>Chinese Oracle Bone Inscription Cards</p>
+</header>
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" id="tab-editor" onclick="showTab('editor')">Editor</button>
+        <button class="tab-btn inactive" id="tab-saved" onclick="showTab('saved')">Saved Cards (<span id="count">0</span>)</button>
+    </div>
+    <div id="editor-view" class="main-layout">
+        <div class="editor-panel">
+            <h2>Card Details</h2>
+            <div class="field-group"><label>Main Character</label><input id="f-char" value="復" oninput="up()"></div>
+            <div class="row">
+                <div class="field-group"><label>Simplified</label><input id="f-simp" value="复" oninput="up()"></div>
+                <div class="field-group"><label>Variant</label><input id="f-var" value="複" oninput="up()"></div>
+            </div>
+            <div class="row">
+                <div class="field-group"><label>Pinyin</label><input id="f-pin" value="fù" oninput="up()"></div>
+                <div class="field-group"><label>Meaning</label><input id="f-mean" value="Return / Restore" oninput="up()"></div>
+            </div>
+            <div class="field-group"><label>Pictograph Note</label><textarea id="f-picto" rows="3" oninput="up()">Resembles the shape of a village. Lower part looks like a foot.</textarea></div>
+            <div class="field-group"><label>Additional Note</label><input id="f-note" value="&quot;口 kǒu&quot; is mouth." oninput="up()"></div>
+            <div class="field-group"><label>Scripture Reference</label><input id="f-sref" value="Matt 4:4 / Deut 8:3" oninput="up()"></div>
+            <div class="field-group"><label>Scripture Text</label><textarea id="f-stext" rows="3" oninput="up()">Man shall not live by bread alone, but by every word that proceeds from the mouth of God.</textarea></div>
+            <div class="row">
+                <div class="field-group"><label>Bottom Character</label><input id="f-bchar" value="活" oninput="up()"></div>
+                <div class="field-group"><label>Bottom Pinyin</label><input id="f-bpin" value="Huó" oninput="up()"></div>
+            </div>
+            <div class="field-group"><label>Bottom Meaning</label><input id="f-bmean" value="Alive!" oninput="up()"></div>
+            <div class="btn-row">
+                <button class="btn-save" onclick="saveCard()">Save Card</button>
+                <button class="btn-new" onclick="newCard()">New Card</button>
+            </div>
+            <div class="save-msg" id="msg"></div>
+        </div>
+        <div class="preview-section">
+            <div class="preview-label">Live Preview</div>
+            <div id="preview"></div>
+        </div>
+    </div>
+    <div id="saved-view" style="display:none"><div id="gallery"></div></div>
+</div>
+<footer>甲骨文 Card Maker — Chinese Oracle Bone Inscription Cards</footer>
+<script>
+let saved = [];
+const $ = id => document.getElementById(id);
+function g() {
+    return { ch: $('f-char').value, si: $('f-simp').value, va: $('f-var').value,
+        pi: $('f-pin').value, me: $('f-mean').value, pc: $('f-picto').value,
+        no: $('f-note').value, sr: $('f-sref').value, st: $('f-stext').value,
+        bc: $('f-bchar').value, bp: $('f-bpin').value, bm: $('f-bmean').value };
+}
+function s(c) {
+    $('f-char').value=c.ch||''; $('f-simp').value=c.si||''; $('f-var').value=c.va||'';
+    $('f-pin').value=c.pi||''; $('f-mean').value=c.me||''; $('f-picto').value=c.pc||'';
+    $('f-note').value=c.no||''; $('f-sref').value=c.sr||''; $('f-stext').value=c.st||'';
+    $('f-bchar').value=c.bc||''; $('f-bpin').value=c.bp||''; $('f-bmean').value=c.bm||'';
+}
+function renderCard(c, small) {
+    let cls = small ? 'card small' : 'card';
+    let vars = c.ch;
+    if(c.si) vars += ' ('+c.si;
+    if(c.va) vars += ', '+c.va+')'; else if(c.si) vars += ')';
+    let h = '<div class="'+cls+'"><div class="card-border1"></div><div class="card-border2"></div>';
+    if(c.ch) h += '<div class="c-main">'+esc(c.ch)+'</div>';
+    h += '<div class="c-variants">'+esc(vars)+' <span class="c-pinyin">'+esc(c.pi)+'</span></div>';
+    if(c.me) h += '<div class="c-meaning">'+esc(c.me)+'</div>';
+    if(c.pc) h += '<div class="c-picto">'+esc(c.pc)+'</div>';
+    if(c.ch) {
+        h += '<div class="c-oracle"><div class="c-oracle-left">'+esc(c.ch)+'</div>';
+        h += '<div class="c-oracle-arrow">→</div>';
+        h += '<div style="display:flex;flex-direction:column;align-items:center;gap:4px">';
+        h += '<span class="c-oracle-rt">'+esc(c.ch)+'</span>';
+        h += '<span class="c-oracle-rb">久</span></div></div>';
+    }
+    if(c.no) h += '<div class="c-note">'+esc(c.no)+'</div>';
+    if(c.sr) h += '<div class="c-sref">'+esc(c.sr)+'</div>';
+    if(c.st) h += '<div class="c-stext">'+esc(c.st)+'</div>';
+    if(c.bc) {
+        h += '<div class="c-bottom"><div class="c-badge">';
+        h += '<span class="c-badge-char">'+esc(c.bc)+'</span>';
+        h += '<span class="c-badge-text">'+esc(c.bp)+' '+esc(c.bm)+'</span>';
+        h += '</div></div>';
+    }
+    h += '</div>';
+    return h;
+}
+function esc(t) { if(!t) return ''; let d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function up() { $('preview').innerHTML = renderCard(g(), false); }
+function saveCard() {
+    saved.push({...g(), id: Date.now()});
+    $('count').textContent = saved.length;
+    $('msg').textContent = 'Card saved!';
+    setTimeout(()=>$('msg').textContent='', 2000);
+    renderGallery();
+}
+function newCard() {
+    s({ch:'',si:'',va:'',pi:'',me:'',pc:'',no:'',sr:'',st:'',bc:'',bp:'',bm:''});
+    up();
+}
+function loadCard(i) {
+    let c = saved[i]; s(c); up(); showTab('editor');
+}
+function deleteCard(i) {
+    saved.splice(i,1); $('count').textContent=saved.length; renderGallery();
+}
+function renderGallery() {
+    let el = $('gallery');
+    if(!saved.length) { el.innerHTML='<div class="gallery-empty">No saved cards yet. Create one in the Editor!</div>'; return; }
+    let h = '';
+    saved.forEach((c,i) => {
+        h += '<div><div class="gallery-item" onclick="loadCard('+i+')">'+renderCard(c,true)+'</div>';
+        h += '<div class="gallery-actions">';
+        h += '<button class="btn-edit" onclick="loadCard('+i+')">Edit</button>';
+        h += '<button class="btn-delete" onclick="deleteCard('+i+')">Delete</button>';
+        h += '</div></div>';
+    });
+    el.innerHTML = '<div class="gallery">'+h+'</div>';
+}
+function showTab(t) {
+    if(t==='editor') {
+        $('editor-view').style.display='flex'; $('saved-view').style.display='none';
+        $('tab-editor').className='tab-btn active'; $('tab-saved').className='tab-btn inactive';
+    } else {
+        $('editor-view').style.display='none'; $('saved-view').style.display='block';
+        $('tab-editor').className='tab-btn inactive'; $('tab-saved').className='tab-btn active';
+        renderGallery();
+    }
+}
+up();
+</script>
+</body>
+</html>
